@@ -239,7 +239,7 @@ func _show_credits() -> void:
 	enjoy.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	inner.add_child(enjoy)
 
-	var sign_label: Label = UIKit.make_label("AGB · 2026", 34, Color(0.7, 0.72, 1.0))   # periwinkle
+	var sign_label: Label = UIKit.make_label("AGB · 2026", 34, Color(1.0, 0.25, 0.75))   # magenta
 	sign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	inner.add_child(sign_label)
 
