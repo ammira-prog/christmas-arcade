@@ -194,10 +194,10 @@ func _build_ui() -> void:
 		power_boxes[kind] = box
 		power_labels[kind] = lab
 
-	hint_label = UIKit.make_label("Drag your finger, or use  <  >  / A D  to steer!", 30, UIKit.COL_ICE)
+	hint_label = UIKit.make_label("Collect all the gifts, bells and stars!\nDodge the snowmen, trees, rocks and holes.\n\nDrag your finger, or use the arrow keys / A D to steer.", 30, UIKit.COL_ICE)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_label.custom_minimum_size = Vector2(560, 0)
+	hint_label.custom_minimum_size = Vector2(600, 0)
 	ui.add_child(hint_label)
 
 
@@ -220,7 +220,7 @@ func _update_layout() -> void:
 		hud_margin.add_theme_constant_override("margin_left", int(track_left) + 16)
 		hud_margin.add_theme_constant_override("margin_right", int(track_left) + 16)
 	if hint_label != null:
-		hint_label.position = Vector2((view.x - 560.0) / 2.0, view.y * 0.5)
+		hint_label.position = Vector2((view.x - 600.0) / 2.0, view.y * 0.36)
 
 
 # ============================== GAME FLOW ==============================
@@ -261,7 +261,7 @@ func _start_game() -> void:
 	best_label.text = "Best: %d" % best
 	hint_label.modulate.a = 1.0
 	var tween: Tween = create_tween()
-	tween.tween_interval(3.5)
+	tween.tween_interval(5.5)
 	tween.tween_property(hint_label, "modulate:a", 0.0, 0.8)
 	_update_hud()
 
@@ -330,7 +330,7 @@ func _pause() -> void:
 		return
 	state = State.PAUSED
 	pointer_down = false
-	_show_overlay("Paused", "", [
+	_show_overlay("Paused", "Collect all the gifts, bells and stars!", [
 		{"id": "resume", "text": "Keep skating", "kind": "primary"},
 		{"id": "again", "text": "Restart", "kind": "soft"},
 		{"id": "menu", "text": "Main menu", "kind": "soft"},
