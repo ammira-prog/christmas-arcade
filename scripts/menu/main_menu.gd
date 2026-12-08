@@ -31,12 +31,9 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 22)
 	_margin.add_child(column)
 
-	var title_top: Label = UIKit.make_label("A CHRISTMAS", 78, UIKit.COL_GOLD)
-	title_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title_top)
-	var title_bottom: Label = UIKit.make_label("ARCADE", 66, UIKit.COL_ICE)
-	title_bottom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title_bottom)
+	var title: Label = UIKit.make_label("A CHRISTMAS ARCADE", 52, UIKit.COL_GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
 	var subtitle: Label = UIKit.make_label("made with a little love & lots of silliness", 24, UIKit.COL_LAVENDER)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(subtitle)
