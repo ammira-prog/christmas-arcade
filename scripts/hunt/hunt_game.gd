@@ -107,7 +107,7 @@ func _build_list() -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(box)
 		var icon: TextureRect = TextureRect.new()
-		icon.texture = load("res://assets/hunt/icons/%s.png" % id)
+		icon.visible = false   # no picture hints: the icon only appears (as a check mark) once found
 		icon.custom_minimum_size = Vector2(34, 34)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -131,11 +131,13 @@ func _style_row(id: String) -> void:
 	if found.has(id):
 		panel.add_theme_stylebox_override("panel", UIKit.style_box(Color(0.16, 0.45, 0.3, 0.95), Color(0.5, 1.0, 0.65), 12, 2, 4))
 		icon.texture = CHECK_TEX
+		icon.visible = true
 		label.add_theme_color_override("font_color", Color(0.78, 1.0, 0.85))
 	else:
 		var border: Color = UIKit.COL_GOLD if id == selected_id else Color(0.3, 0.35, 0.62)
 		panel.add_theme_stylebox_override("panel", UIKit.style_box(Color(0.14, 0.17, 0.38, 0.95), border, 12, 3 if id == selected_id else 2, 4))
-		icon.texture = load("res://assets/hunt/icons/%s.png" % id)
+		icon.texture = null
+		icon.visible = false
 		label.add_theme_color_override("font_color", UIKit.COL_ICE)
 
 
