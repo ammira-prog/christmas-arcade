@@ -68,6 +68,9 @@ func _ready() -> void:
 	_sfx_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sfx_btn.pressed.connect(_on_sfx_pressed)
 	settings.add_child(_sfx_btn)
+	var info_btn: Button = UIKit.make_button("i", "soft", 30, Vector2(62, 62))
+	info_btn.pressed.connect(_show_credits)
+	settings.add_child(info_btn)
 
 	_refresh_settings()
 	_refresh_progress()
@@ -166,3 +169,113 @@ func _on_sfx_pressed() -> void:
 	AudioManager.set_sfx_on(not AudioManager.sfx_on)
 	AudioManager.play_sfx("click")
 	_refresh_settings()
+
+
+# ============================== CREDITS CARD ==============================
+
+const CREDITS_TEXT: String = "[center][font_size=30][color=#ffd36b]MUSIC CREDITS[/color][/font_size][/center]\n\n" \
+	+ "[font_size=22][color=#b8a6ee]Penguin Game[/color][/font_size]\n" \
+	+ "[url=https://pixabay.com/music/search/jingle%20bells%20roybushband/]\"Jingle Bells\" — Roybushband[/url]\n\n" \
+	+ "[font_size=22][color=#b8a6ee]Jigsaw Puzzle[/color][/font_size]\n" \
+	+ "[url=https://pixabay.com/music/search/merry%20xmas%20angelika728/]\"Merry Xmas\" — Angelika728[/url]\n\n" \
+	+ "[font_size=22][color=#b8a6ee]Hidden Object Game[/color][/font_size]\n" \
+	+ "[url=https://pixabay.com/music/search/joyful%20christmas%20whimsical%20pizzicatto%20sonican/]\"Joyful Christmas – Whimsical Pizzicatto\" — Sonican[/url]\n\n" \
+	+ "[font_size=20]Music sourced from [url=https://pixabay.com/music/]Pixabay[/url] and used under the [url=https://pixabay.com/service/license-summary/]Pixabay Content License[/url].[/font_size]"
+
+var _credits: Control = null
+
+
+func _show_credits() -> void:
+	if _credits != null:
+		return
+	AudioManager.play_sfx("click")
+	var vp: Vector2 = get_viewport_rect().size
+	_credits = Control.new()
+	_credits.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_credits)
+	_credits.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var dim: ColorRect = ColorRect.new()
+	dim.color = Color(0.03, 0.04, 0.14, 0.7)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_credits.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_credits.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UIKit.style_box(UIKit.COL_PANEL, UIKit.COL_GOLD, 32, 4, 26))
+	panel.custom_minimum_size = Vector2(minf(vp.x - 48.0, 620.0), 0)
+	center.add_child(panel)
+
+	var outer: VBoxContainer = VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 14)
+	panel.add_child(outer)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, minf(vp.y * 0.68, 880.0))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+
+	var inner: VBoxContainer = VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 16)
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(inner)
+
+	var title: Label = UIKit.make_label("Merry Christmas!", 46, UIKit.COL_GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inner.add_child(title)
+
+	var note_lines: Array = [
+		"This Christmas arcade is exclusively made for the Boss by the Silly Goose~",
+		"Merry Christmas and a prosperous New Year!",
+		"Enjoy,",
+	]
+	for line in note_lines:
+		var l: Label = UIKit.make_label(str(line), 27, UIKit.COL_ICE, false)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		inner.add_child(l)
+	var sign_label: Label = UIKit.make_label("AGB · 2026", 34, UIKit.COL_GOLD)
+	sign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inner.add_child(sign_label)
+
+	var divider: ColorRect = ColorRect.new()
+	divider.color = Color(0.72, 0.65, 0.93, 0.5)
+	divider.custom_minimum_size = Vector2(0, 2)
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(divider)
+
+	var credits: RichTextLabel = RichTextLabel.new()
+	credits.bbcode_enabled = true
+	credits.fit_content = true
+	credits.scroll_active = false
+	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	credits.add_theme_font_size_override("normal_font_size", 24)
+	credits.add_theme_color_override("default_color", UIKit.COL_ICE)
+	credits.text = CREDITS_TEXT
+	credits.meta_clicked.connect(_on_credit_link)
+	inner.add_child(credits)
+
+	var close_btn: Button = UIKit.make_button("Close", "primary", 30, Vector2(0, 70))
+	close_btn.pressed.connect(_close_credits)
+	outer.add_child(close_btn)
+
+	_credits.modulate.a = 0.0
+	var tween: Tween = create_tween()
+	tween.tween_property(_credits, "modulate:a", 1.0, 0.25)
+
+
+func _on_credit_link(meta: Variant) -> void:
+	OS.shell_open(str(meta))
+
+
+func _close_credits() -> void:
+	AudioManager.play_sfx("click")
+	if _credits != null:
+		_credits.queue_free()
+		_credits = null

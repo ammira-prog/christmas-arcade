@@ -8,7 +8,7 @@ config_version=5
 
 config/name="Christmas Arcade"
 config/description="A cozy Christmas mini-game collection: Operation Slippery Penguin, Christmas Jigsaw and The Christmas Hunt."
-run/main_scene="res://scenes/main_menu.tscn"
+run/main_scene="res://scenes/splash.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/quit_on_go_back=false
 config/icon="res://icon.svg"
