@@ -1,0 +1,171 @@
+extends Control
+## The Christmas Arcade main menu: three game cards, snow, and music/sound switches.
+## It only decides WHICH game to open. The games never depend on this script.
+
+const UIKit = preload("res://scripts/ui/ui_kit.gd")
+const Snowfall = preload("res://scripts/ui/snowfall.gd")
+
+const CARD_MAX_WIDTH: float = 640.0
+
+var _margin: MarginContainer
+var _music_btn: Button
+var _sfx_btn: Button
+var _progress: Dictionary = {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UIKit.make_background(self)
+
+	var snow = Snowfall.new()
+	snow.flake_count = 80
+	add_child(snow)
+
+	_margin = MarginContainer.new()
+	add_child(_margin)
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_margin.add_theme_constant_override("margin_top", 40)
+	_margin.add_theme_constant_override("margin_bottom", 30)
+
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 22)
+	_margin.add_child(column)
+
+	var title_top: Label = UIKit.make_label("Christmas", 92, UIKit.COL_GOLD)
+	title_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title_top)
+	var title_bottom: Label = UIKit.make_label("ARCADE", 58, UIKit.COL_ICE)
+	title_bottom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title_bottom)
+	var subtitle: Label = UIKit.make_label("Three cozy winter games", 26, UIKit.COL_LAVENDER)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(subtitle)
+
+	var cards: Array = [
+		{"key": "penguin", "title": "Operation: Slippery Penguin", "image": "res://assets/ui/card_penguin.png", "scene": Game.PENGUIN_SCENE},
+		{"key": "jigsaw", "title": "Christmas Jigsaw", "image": "res://assets/ui/card_jigsaw.png", "scene": Game.JIGSAW_SCENE},
+		{"key": "hunt", "title": "The Christmas Hunt", "image": "res://assets/ui/card_hunt.png", "scene": Game.HUNT_SCENE},
+	]
+	var index: int = 0
+	for c in cards:
+		var card: Control = _make_card(str(c["key"]), str(c["title"]), str(c["image"]), str(c["scene"]))
+		column.add_child(card)
+		card.modulate.a = 0.0
+		var tween: Tween = create_tween()
+		tween.tween_property(card, "modulate:a", 1.0, 0.45).set_delay(0.12 * index)
+		index += 1
+
+	var spacer: Control = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(spacer)
+
+	var settings: HBoxContainer = HBoxContainer.new()
+	settings.add_theme_constant_override("separation", 16)
+	column.add_child(settings)
+	_music_btn = UIKit.make_button("", "soft", 24, Vector2(0, 62))
+	_music_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_music_btn.pressed.connect(_on_music_pressed)
+	settings.add_child(_music_btn)
+	_sfx_btn = UIKit.make_button("", "soft", 24, Vector2(0, 62))
+	_sfx_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sfx_btn.pressed.connect(_on_sfx_pressed)
+	settings.add_child(_sfx_btn)
+
+	_refresh_settings()
+	_refresh_progress()
+	get_viewport().size_changed.connect(_update_margins)
+	_update_margins()
+	AudioManager.play_music()
+
+
+func _update_margins() -> void:
+	var width: float = get_viewport_rect().size.x
+	var side: int = int(maxf(28.0, (width - CARD_MAX_WIDTH) / 2.0))
+	_margin.add_theme_constant_override("margin_left", side)
+	_margin.add_theme_constant_override("margin_right", side)
+
+
+func _make_card(key: String, title: String, image_path: String, scene_path: String) -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UIKit.style_box(Color(0.12, 0.15, 0.36, 0.93), UIKit.COL_LAVENDER, 28, 3, 10))
+
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(box)
+
+	var image: TextureRect = TextureRect.new()
+	image.texture = load(image_path)
+	image.custom_minimum_size = Vector2(0, 190)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.clip_contents = true
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(image)
+
+	var title_label: Label = UIKit.make_label(title, 32, UIKit.COL_GOLD)
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title_label)
+
+	var progress_label: Label = UIKit.make_label("", 23, UIKit.COL_ICE, false)
+	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(progress_label)
+	_progress[key] = progress_label
+
+	# An invisible button on top of the card makes the whole card clickable.
+	var button: Button = Button.new()
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
+	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state_name, StyleBoxEmpty.new())
+	button.pressed.connect(_on_card_pressed.bind(scene_path))
+	button.button_down.connect(_set_card_pressed.bind(panel, true))
+	button.button_up.connect(_set_card_pressed.bind(panel, false))
+	panel.add_child(button)
+	return panel
+
+
+func _set_card_pressed(panel: Control, is_down: bool) -> void:
+	panel.self_modulate = Color(0.82, 0.82, 0.95) if is_down else Color(1, 1, 1)
+
+
+func _on_card_pressed(scene_path: String) -> void:
+	AudioManager.play_sfx("click")
+	Game.change_scene(scene_path)
+
+
+func _refresh_progress() -> void:
+	var best: int = int(SaveManager.get_value("penguin", "high_score", 0))
+	(_progress["penguin"] as Label).text = "Best score: %d" % best
+
+	var jig_done: bool = bool(SaveManager.get_value("jigsaw", "completed", false))
+	var placed: Array = SaveManager.get_value("jigsaw", "placed", [])
+	if jig_done:
+		var best_time: float = float(SaveManager.get_value("jigsaw", "best_time", 0.0))
+		(_progress["jigsaw"] as Label).text = "Completed!  Best time %s" % UIKit.fmt_time(best_time)
+	else:
+		(_progress["jigsaw"] as Label).text = "%d / 100 pieces placed" % placed.size()
+
+	var found: Array = SaveManager.get_value("hunt", "found", [])
+	if bool(SaveManager.get_value("hunt", "completed", false)):
+		(_progress["hunt"] as Label).text = "Completed!  24 / 24 found"
+	else:
+		(_progress["hunt"] as Label).text = "%d / 24 objects found" % found.size()
+
+
+func _refresh_settings() -> void:
+	_music_btn.text = "Music: %s" % ("On" if AudioManager.music_on else "Off")
+	_sfx_btn.text = "Sounds: %s" % ("On" if AudioManager.sfx_on else "Off")
+
+
+func _on_music_pressed() -> void:
+	AudioManager.set_music_on(not AudioManager.music_on)
+	AudioManager.play_sfx("click")
+	_refresh_settings()
+
+
+func _on_sfx_pressed() -> void:
+	AudioManager.set_sfx_on(not AudioManager.sfx_on)
+	AudioManager.play_sfx("click")
+	_refresh_settings()
