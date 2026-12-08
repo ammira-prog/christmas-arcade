@@ -84,7 +84,7 @@ func set_music_on(value: bool) -> void:
 	music_on = value
 	SaveManager.set_value("settings", "music_on", value)
 	if value:
-		play_music()
+		play_music(_current_track if _current_track != "" else "menu")
 	else:
 		_music.stop()
 
