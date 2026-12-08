@@ -49,7 +49,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_load_progress()
-	AudioManager.play_music()
+	AudioManager.play_music("hunt")
 
 
 # ============================== UI ==============================

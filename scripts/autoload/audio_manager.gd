@@ -29,17 +29,41 @@ func _ready() -> void:
 		_players.append(player)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_VOLUME_DB
-	_music.stream = load("res://assets/audio/christmas_music.ogg")
-	var ogg: AudioStreamOggVorbis = _music.stream as AudioStreamOggVorbis
-	if ogg != null:
-		ogg.loop = true
 	_music.finished.connect(_on_music_finished)
 	add_child(_music)
 
 
-func play_music() -> void:
+## Which music file(s) each screen uses. The first one that exists is played.
+## To use a new song, drop "music_penguin.mp3" (or .ogg / .wav) into assets/audio/.
+const TRACKS: Dictionary = {
+	"menu": ["christmas_music"],
+	"penguin": ["music_penguin", "christmas_music"],
+	"jigsaw": ["music_jigsaw", "christmas_music"],
+	"hunt": ["music_hunt", "christmas_music"],
+}
+
+var _current_track: String = ""
+
+
+func play_music(track: String = "menu") -> void:
+	if track != _current_track or _music.stream == null:
+		_current_track = track
+		_music.stop()
+		_music.stream = _find_stream(track)
 	if music_on and _music.stream != null and not _music.playing:
 		_music.play()
+
+
+func _find_stream(track: String) -> AudioStream:
+	for base in TRACKS.get(track, ["christmas_music"]):
+		for ext in ["ogg", "mp3", "wav"]:
+			var path: String = "res://assets/audio/%s.%s" % [base, ext]
+			if ResourceLoader.exists(path):
+				var stream: AudioStream = load(path)
+				if stream != null and "loop" in stream:
+					stream.loop = true
+				return stream
+	return null
 
 
 func _on_music_finished() -> void:

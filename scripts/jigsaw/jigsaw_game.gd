@@ -87,7 +87,7 @@ func _ready() -> void:
 	_update_layout()
 	_build_pieces()
 	_load_progress()
-	AudioManager.play_music()
+	AudioManager.play_music("jigsaw")
 
 
 func _build_background() -> void:

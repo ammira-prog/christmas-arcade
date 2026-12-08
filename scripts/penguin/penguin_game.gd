@@ -111,7 +111,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_layout)
 	_update_layout()
 	_start_game()
-	AudioManager.play_music()
+	AudioManager.play_music("penguin")
 
 
 # ============================== UI ==============================
