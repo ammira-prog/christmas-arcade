@@ -5,7 +5,18 @@ extends Control
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const Snowfall = preload("res://scripts/ui/snowfall.gd")
 
+## The opening uses an elegant italic font. To use a different one (for example a handwritten
+## script font), save it as assets/fonts/Splash-Script.ttf - it is picked up automatically.
+const FONT_PATHS: Array = ["res://assets/fonts/Splash-Script.ttf", "res://assets/fonts/Lora-Italic.ttf"]
+
 var _done: bool = false
+
+
+func _load_font() -> Font:
+	for path in FONT_PATHS:
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
 
 
 func _ready() -> void:
@@ -26,19 +37,24 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 10)
 	center.add_child(box)
 
-	var agb: Label = UIKit.make_label("AGB", 150, UIKit.COL_GOLD)
+	var fancy: Font = _load_font()
+	var agb: Label = UIKit.make_label("AGB", 190, UIKit.COL_GOLD)
 	agb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if fancy != null:
+		agb.add_theme_font_override("font", fancy)
 	box.add_child(agb)
 
 	var line: ColorRect = ColorRect.new()
 	line.color = Color(1.0, 0.82, 0.42, 0.85)
-	line.custom_minimum_size = Vector2(300, 4)
+	line.custom_minimum_size = Vector2(260, 2)
 	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(line)
 
-	var presents: Label = UIKit.make_label("PRESENTS", 40, UIKit.COL_ICE)
+	var presents: Label = UIKit.make_label("presents", 58, UIKit.COL_ICE)
 	presents.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if fancy != null:
+		presents.add_theme_font_override("font", fancy)
 	box.add_child(presents)
 
 	box.modulate.a = 0.0

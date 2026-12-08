@@ -225,23 +225,22 @@ func _show_credits() -> void:
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(inner)
 
-	var title: Label = UIKit.make_label("Merry Christmas!", 46, UIKit.COL_GOLD)
+	var title: Label = UIKit.make_label("Merry Christmas!", 46, Color(1.0, 0.3, 0.36))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inner.add_child(title)
 
-	var note_lines: Array = [
-		"This Christmas arcade is exclusively made for the Boss by the Silly Goose~",
-		"Merry Christmas and a prosperous New Year!",
-		"Enjoy,",
-	]
-	for line in note_lines:
-		var l: Label = UIKit.make_label(str(line), 27, UIKit.COL_ICE, false)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		inner.add_child(l)
-	var sign_label: Label = UIKit.make_label("AGB · 2026", 34, UIKit.COL_GOLD)
-	sign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var note: Label = UIKit.make_label("This Christmas arcade is exclusively made for the Boss by the Silly Goose~", 27, UIKit.COL_ICE, false)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_FILL      # justified
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inner.add_child(note)
+
+	var enjoy: Label = UIKit.make_label("Enjoy,", 27, UIKit.COL_ICE, false)
+	enjoy.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	inner.add_child(enjoy)
+
+	var sign_label: Label = UIKit.make_label("AGB · 2026", 34, Color(0.7, 0.72, 1.0))   # periwinkle
+	sign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	inner.add_child(sign_label)
 
 	var divider: ColorRect = ColorRect.new()
